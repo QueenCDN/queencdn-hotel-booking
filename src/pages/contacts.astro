@@ -1,0 +1,142 @@
+---
+/** Contacts: channels (phone, WhatsApp, email, Instagram), address with a map, house rules and a question form. */
+import { ArrowRight, CircleCheck, Mail, MapPin, MessageCircle, Phone } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageOpener from '../components/ui/PageOpener.astro';
+import MapView from '../components/ui/MapView.astro';
+import Social from '../components/ui/Social.astro';
+import { contacts, pages } from '../data/content';
+import { site } from '../config/site';
+import { breadcrumbSchema } from '../lib/schema';
+import { url } from '../lib/url';
+
+const b = site.business;
+const channels = [
+  { icon: Phone, title: 'Phone', value: b.phone, href: `tel:${b.phoneHref}`, note: 'Reception 8:00–23:00' },
+  { icon: MessageCircle, title: 'WhatsApp', value: b.whatsapp, href: site.social.whatsapp, note: 'Fastest answer, also photos', external: true },
+  { icon: Mail, title: 'Email', value: b.email, href: `mailto:${b.email}`, note: 'Bookings and invoices' },
+];
+const rules = [
+  { name: 'Check-in', value: `from ${b.checkIn}` },
+  { name: 'Check-out', value: `until ${b.checkOut} (${b.lateCheckOut} booked direct)` },
+  { name: 'Season', value: `${b.season}` },
+  { name: 'Payment', value: 'At the hotel: card or cash' },
+  { name: 'Children', value: 'Under 6 stay free, cots free' },
+  { name: 'Pets', value: 'Sorry, not allowed' },
+  { name: 'Languages', value: b.languages.join(', ') },
+];
+---
+
+<BaseLayout title={pages.contacts.title} description={pages.contacts.description} schema={[breadcrumbSchema([{ name: 'Contacts', path: '/contacts' }])]}>
+  <PageOpener label={contacts.label} title={contacts.title} intro={contacts.intro} image={contacts.image} imageAlt={contacts.imageAlt}>
+    <Fragment slot="note">
+      <p class="label text-white/85!">Reception</p>
+      <p class="serif mt-1.5 text-[1.5rem] leading-tight">8:00–23:00 every day</p>
+      <p class="mt-1 text-[0.86rem] text-white/85">Phone 24/7 from April to October</p>
+    </Fragment>
+  </PageOpener>
+
+  <section class="pb-14 lg:pb-22" aria-label="How to reach us">
+    <div class="container-site">
+      <ul class="grid gap-4 sm:grid-cols-3">
+        {
+          channels.map((c) => (
+            <li>
+              <a href={c.href} target={c.external ? '_blank' : undefined} rel={c.external ? 'noopener' : undefined} class="group flex h-full flex-col rounded-[22px] bg-shell p-6 transition-colors hover:bg-cypress hover:text-shell">
+                <span class="grid size-12 place-items-center rounded-full bg-lilac-soft text-violet">
+                  <c.icon size={21} stroke-width={1.7} aria-hidden="true" />
+                </span>
+                <span class="label mt-5 group-hover:text-olive-light">{c.title}</span>
+                <span class="serif mt-1.5 text-[1.55rem] leading-tight break-all sm:text-[1.4rem] lg:text-[1.6rem]">{c.value}</span>
+                <span class="mt-auto pt-3 text-[0.88rem] text-muted group-hover:text-shell/75">{c.note}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="mt-5 grid gap-5 lg:grid-cols-[1fr_1.1fr]">
+        <div class="rounded-[22px] bg-shell p-6 sm:p-8">
+          <h2 class="h-md">Find <em>us.</em></h2>
+          <address class="mt-5 flex items-start gap-2.5 not-italic">
+            <MapPin size={19} stroke-width={1.7} class="mt-1 shrink-0 text-violet" aria-hidden="true" />
+            <span>{b.address.street}<br />{b.address.postalCode} {b.address.city}<br />Crete, Greece</span>
+          </address>
+          <p class="mt-3 text-[0.92rem] text-muted">60 m from the beach, opposite the "Agia Marina centre" bus stop. Free parking behind the house.</p>
+          <dl class="mt-6 border-t border-line text-[0.93rem]">
+            {
+              rules.map((r) => (
+                <div class="flex justify-between gap-4 border-b border-line py-2.5">
+                  <dt class="text-muted">{r.name}</dt>
+                  <dd class="text-right font-medium">{r.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          <Social class="mt-6" />
+        </div>
+        <MapView points={[{ id: 'hotel', lat: b.geo.lat, lng: b.geo.lng, label: 'Azure Bay', kind: 'hotel' }]} zoom={15} label="Map: Azure Bay in Agia Marina" class="min-h-[22rem]" />
+      </div>
+    </div>
+  </section>
+
+  <section class="relative pb-16 lg:pb-24" aria-labelledby="ask-title">
+    <div class="container-site relative">
+      <span class="glow top-10 left-[10%] h-[300px] w-[420px] bg-violet/30" aria-hidden="true"></span>
+      <span class="glow right-[8%] bottom-0 h-[260px] w-[380px] bg-olive/30" aria-hidden="true"></span>
+      <div class="glass relative grid gap-8 rounded-[28px] p-5 sm:p-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14 lg:p-12" data-form-wrap>
+        <div>
+          <p class="label">Ask us anything</p>
+          <h2 id="ask-title" class="h-lg mt-4">A question <em>before you book?</em></h2>
+          <p class="mt-4 text-cypress/85">Which room is quieter, can we bring a pram to the beach, is the sea calm in May. Ask, we answer within an hour in the season.</p>
+          <a href={url('/booking')} class="link-u mt-6">Ready? Book your stay<ArrowRight aria-hidden="true" /></a>
+        </div>
+
+        <form name="question" class="space-y-5" novalidate data-demo-form data-question-form>
+          <fieldset data-required-group="topic">
+            <legend class="field-label">Topic</legend>
+            <div class="flex flex-wrap gap-2">
+              {
+                contacts.topics.map((t) => (
+                  <label>
+                    <input type="radio" name="topic" value={t} class="peer sr-only" />
+                    <span class="chip bg-white/50">{t}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="q-name" class="field-label">Name</label>
+              <input id="q-name" name="name" type="text" class="field" required autocomplete="name" placeholder="Your name" />
+            </div>
+            <div>
+              <label for="q-email" class="field-label">Email</label>
+              <input id="q-email" name="email" type="email" class="field" required autocomplete="email" placeholder="you@example.com" />
+            </div>
+          </div>
+          <div>
+            <label for="q-msg" class="field-label">Your question</label>
+            <textarea id="q-msg" name="message" class="field" required minlength="10" placeholder="We are coming in June with a 2-year-old…"></textarea>
+          </div>
+          <p class="rounded-[12px] bg-[#b3412b]/10 px-4 py-3 text-[0.9rem] text-[#8f321f]" data-form-error hidden></p>
+          <button type="submit" class="btn btn-violet btn-lg">Send the question<ArrowRight aria-hidden="true" /></button>
+        </form>
+
+        <div class="self-center rounded-[22px] bg-shell p-7" data-form-success hidden tabindex="-1">
+          <CircleCheck size={40} stroke-width={1.4} class="text-violet" aria-hidden="true" />
+          <h3 class="mt-4 text-[2rem] leading-none">Thank you, we will write back soon.</h3>
+          <p class="mt-3 text-cypress/85">Usually within an hour, 8:00–23:00 Crete time. This is a portfolio demo: nothing was sent.</p>
+          <button type="button" class="btn btn-line mt-5" data-form-reset>Ask another question</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { initDemoForm } from '../lib/demo-form';
+  const form = document.querySelector<HTMLFormElement>('[data-question-form]');
+  if (form) initDemoForm(form);
+</script>

@@ -1,0 +1,97 @@
+---
+/** Room card hanging from a brass key tag: photo with a glass price chip, name, facts, link to the room page. */
+import { Image } from 'astro:assets';
+import { ArrowRight, ArrowUpRight, BedDouble, Maximize, Users } from '@lucide/astro';
+import type { Room } from '../../data/rooms';
+import { fromPrice } from '../../data/rooms';
+import { euro } from '../../data/prices';
+import { url } from '../../lib/url';
+
+interface Props {
+  room: Room;
+  big?: boolean;
+  headingLevel?: 'h2' | 'h3';
+  class?: string;
+}
+const { room, big = false, headingLevel = 'h3', class: className } = Astro.props;
+const H = headingLevel;
+const href = url(`/rooms/${room.id}`);
+---
+
+<article class:list={['room-card group relative flex flex-col rounded-[20px] bg-shell', className]}>
+  <span class="key-tag" aria-hidden="true"><i></i><span>{room.number}</span></span>
+  <a href={href} class="photo block rounded-b-none!" tabindex="-1" aria-hidden="true">
+    <div class="relative h-[17rem] sm:h-[20rem]">
+      <Image src={room.cover} alt="" widths={big ? [560, 900, 1200] : [480, 700]} sizes={big ? '(min-width: 1024px) 46vw, 100vw' : '(min-width: 1024px) 23vw, (min-width: 640px) 50vw, 100vw'} quality={62} class="absolute inset-0" />
+    </div>
+    <span class="glass-dark glass-tint absolute bottom-3.5 left-3.5 rounded-2xl px-3.5 py-2.5 leading-none">
+      <span class="serif block text-[1.6rem]">from {euro(fromPrice(room))}</span>
+      <span class="mt-1 block text-[0.75rem] opacity-90">per night, breakfast incl.</span>
+    </span>
+    <span class="glass-dark glass-tint absolute top-3.5 right-3.5 grid size-10 place-items-center rounded-full transition-transform duration-300 group-hover:rotate-45">
+      <ArrowUpRight size={18} stroke-width={1.8} />
+    </span>
+  </a>
+  <div class="flex flex-1 flex-col px-5 pt-4.5 pb-5">
+    <H class="text-[1.75rem] leading-[1.05]">
+      <a href={href} class="transition-colors hover:text-violet">{room.name}</a>
+    </H>
+    <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[0.86rem] text-muted">
+      <li class="inline-flex items-center gap-1.5"><Maximize size={15} stroke-width={1.7} aria-hidden="true" />{room.size} m²</li>
+      <li class="inline-flex items-center gap-1.5"><Users size={15} stroke-width={1.7} aria-hidden="true" />{room.guests}</li>
+      {big && <li class="inline-flex items-center gap-1.5"><BedDouble size={15} stroke-width={1.7} aria-hidden="true" />{room.bed}</li>}
+    </ul>
+    {big && <p class="mt-3 text-[0.95rem] text-cypress/85">{room.short}</p>}
+    <span class="min-h-4 flex-1" aria-hidden="true"></span>
+    <div class="flex items-center justify-between gap-3 border-t border-line pt-3.5 text-[0.88rem]">
+      <span class="text-muted">{room.view}</span>
+      <a href={href} class="inline-flex shrink-0 items-center gap-1.5 font-semibold text-violet transition-[gap] hover:gap-2.5">See the room<ArrowRight size={16} stroke-width={1.8} aria-hidden="true" /><span class="sr-only">: {room.name}</span></a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .key-tag {
+    position: absolute;
+    top: -0.9rem;
+    left: 1.4rem;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform-origin: top center;
+    transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .group:hover .key-tag {
+    transform: rotate(-6deg);
+  }
+  .key-tag i {
+    width: 2px;
+    height: 1.3rem;
+    background: #9c7a33;
+  }
+  .key-tag span {
+    position: relative;
+    min-width: 3.2rem;
+    padding: 1.1rem 0.75rem 0.85rem;
+    border-radius: 12px 12px 22px 22px;
+    background: linear-gradient(160deg, #e2bd6b, #b38b3a);
+    color: #3b2a08;
+    font: 400 1.25rem/1 var(--font-heading);
+    text-align: center;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.5),
+      0 8px 16px -8px rgb(0 0 0 / 0.5);
+  }
+  .key-tag span::after {
+    content: '';
+    position: absolute;
+    top: 0.4rem;
+    left: 50%;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--color-sand);
+    transform: translateX(-50%);
+  }
+</style>

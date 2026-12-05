@@ -1,0 +1,24 @@
+---
+/** Final call to action: photo with the text in a glass panel and the "Check availability" button. */
+import { Image } from 'astro:assets';
+import { ArrowRight } from '@lucide/astro';
+import { cta } from '../../data/content';
+import { url } from '../../lib/url';
+---
+
+<section class="on-dark pb-16 lg:pb-22" aria-labelledby="cta-title">
+  <div class="container-site">
+    <div class="relative flex min-h-[30rem] items-end overflow-hidden rounded-[28px] lg:min-h-[32rem]">
+      <Image src={cta.image} alt="" widths={[640, 1100, 1600]} sizes="(min-width: 1320px) 1240px, 100vw" quality={58} class="absolute inset-0 size-full object-cover" />
+      <div class="absolute inset-0 bg-gradient-to-t from-cypress/60 to-cypress/0 to-60%" aria-hidden="true"></div>
+      <div class="relative flex w-full flex-col items-start gap-5 p-3 sm:p-6 lg:flex-row lg:items-end lg:justify-between lg:p-10">
+        <div class="glass-dark reveal max-w-[47rem] rounded-[26px] p-6 sm:p-9">
+          <p class="label">{cta.label}</p>
+          <h2 id="cta-title" class="h-lg mt-3.5" set:html={cta.title} />
+          <p class="mt-4 text-[1.05rem] text-white/90">{cta.text}</p>
+        </div>
+        <a href={url('/booking')} class="btn btn-violet btn-lg ml-3 sm:ml-0">Check availability<ArrowRight aria-hidden="true" /></a>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,13 @@
+---
+/**
+ * Renders one or more schema.org objects as JSON-LD.
+ * Usage: <Schema data={[faqSchema(items)]} />
+ */
+export interface Props {
+  data: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const items = Array.isArray(Astro.props.data) ? Astro.props.data : [Astro.props.data];
+---
+
+{items.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}

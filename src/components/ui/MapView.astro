@@ -1,0 +1,175 @@
+---
+/**
+ * Leaflet + OpenStreetMap map with pill markers (the hotel in violet, places in white).
+ * Leaflet is loaded only when the map comes near the screen (keeps the first load light).
+ * points: { id, lat, lng, label (pill text), popup? (HTML), kind? }
+ */
+import 'leaflet/dist/leaflet.css';
+import type { MapPoint } from '../../lib/map';
+
+interface Props {
+  points: MapPoint[];
+  center?: [number, number];
+  zoom?: number;
+  /** Fit the view to all points */
+  fit?: boolean;
+  class?: string;
+  label: string;
+}
+
+const { points, center = [35.5196, 23.9246], zoom = 11, fit = false, class: className, label } = Astro.props;
+---
+
+<link rel="preconnect" href="https://tile.openstreetmap.org" />
+<div class:list={['map-wrap relative overflow-hidden rounded-[24px] bg-sand-2', className]} data-map data-points={JSON.stringify(points)} data-center={JSON.stringify(center)} data-zoom={zoom} data-fit={fit ? '1' : ''} role="region" aria-label={label}>
+  <p class="absolute inset-0 grid place-items-center text-[0.9rem] text-cypress/80" data-map-loading>Loading the map…</p>
+</div>
+
+<script>
+  import type * as Leaflet from 'leaflet';
+  import type { MapPoint } from '../../lib/map';
+
+  type MapEl = HTMLElement & { _map?: Leaflet.Map; _markers?: Map<string, Leaflet.Marker> };
+
+  const init = async (el: MapEl) => {
+    const L = (await import('leaflet')).default;
+    const points: MapPoint[] = JSON.parse(el.dataset.points || '[]');
+    const map = L.map(el, { scrollWheelZoom: false, zoomControl: true, attributionControl: true }).setView(JSON.parse(el.dataset.center!), Number(el.dataset.zoom));
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(map);
+    el.querySelector('[data-map-loading]')?.remove();
+
+    const markers = new Map<string, Leaflet.Marker>();
+    points.forEach((p) => {
+      const icon = L.divIcon({
+        className: '',
+        html: `<span class="pin${p.kind === 'hotel' ? ' pin-hotel' : ''}">${p.label}</span>`,
+        iconSize: undefined,
+        iconAnchor: [0, 0],
+      });
+      const m = L.marker([p.lat, p.lng], { icon, title: p.label, riseOnHover: true, zIndexOffset: p.kind === 'hotel' ? 1000 : 0 }).addTo(map);
+      if (p.popup) m.bindPopup(p.popup, { maxWidth: 260, minWidth: 240, closeButton: true, offset: [0, -8] });
+      markers.set(p.id, m);
+    });
+    if (el.dataset.fit && points.length > 1) map.fitBounds(L.latLngBounds(points.map((p) => [p.lat, p.lng])), { padding: [50, 50] });
+
+    // Wheel zoom only after the user clicks into the map (no scroll traps)
+    map.once('focus', () => map.scrollWheelZoom.enable());
+    el._map = map;
+    el._markers = markers;
+    el.dispatchEvent(new CustomEvent('map:ready', { bubbles: true }));
+  };
+
+  document.querySelectorAll<MapEl>('[data-map]').forEach((el) => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          init(el);
+        }
+      },
+      { rootMargin: '0px' },
+    );
+    io.observe(el);
+  });
+</script>
+
+<style is:global>
+  .map-wrap .leaflet-tile-pane {
+    filter: saturate(0.6) sepia(0.12) brightness(1.02);
+  }
+  .map-wrap.leaflet-container {
+    background: var(--color-sand-2);
+    font-family: var(--font-body);
+  }
+  .map-wrap .leaflet-control-attribution {
+    background: rgb(251 247 240 / 0.85);
+    color: var(--color-muted);
+  }
+  .map-wrap .leaflet-control-attribution a {
+    color: var(--color-cypress);
+  }
+  .map-wrap .leaflet-bar a {
+    background: var(--color-shell);
+    color: var(--color-cypress);
+  }
+  .pin {
+    display: inline-block;
+    transform: translate(-50%, -130%);
+    min-height: 1.6rem;
+    padding: 0.38rem 0.7rem;
+    border-radius: 999px;
+    background: var(--color-shell);
+    color: var(--color-cypress);
+    font: 600 0.78rem/1.2 var(--font-body);
+    white-space: nowrap;
+    box-shadow: 0 6px 16px -6px rgb(23 58 46 / 0.6);
+    position: relative;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .pin::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -4px;
+    width: 8px;
+    height: 8px;
+    background: inherit;
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .pin:hover,
+  .pin.is-active {
+    background: var(--color-cypress);
+    color: var(--color-shell);
+  }
+  .pin-hotel {
+    background: var(--color-violet);
+    color: #fff;
+    font-size: 0.85rem;
+    padding: 0.5rem 0.85rem;
+  }
+  .map-wrap .leaflet-popup-content-wrapper {
+    background: var(--color-shell);
+    color: var(--color-cypress);
+    border-radius: 16px;
+    padding: 0;
+    overflow: hidden;
+  }
+  .map-wrap .leaflet-popup-content {
+    margin: 0;
+    width: 240px !important;
+  }
+  .map-wrap .leaflet-popup-tip {
+    background: var(--color-shell);
+  }
+  .map-wrap a.leaflet-popup-close-button {
+    color: #fff;
+    background: rgb(23 58 46 / 0.6);
+    border-radius: 999px;
+    top: 6px;
+    right: 6px;
+    width: 26px;
+    height: 26px;
+    line-height: 24px;
+  }
+  .pop img {
+    display: block;
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+  }
+  .pop div {
+    padding: 0.7rem 0.9rem 0.85rem;
+  }
+  .pop b {
+    display: block;
+    font: 400 1.25rem/1.1 var(--font-heading);
+  }
+  .pop p {
+    margin: 0.25rem 0 0 !important;
+    font-size: 0.8rem;
+    color: var(--color-muted);
+  }
+</style>

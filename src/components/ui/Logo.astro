@@ -1,0 +1,24 @@
+---
+/** Azure Bay logo: half a sun over two waves + wordmark. `dark` for cypress backgrounds. */
+import { url } from '../../lib/url';
+
+interface Props {
+  dark?: boolean;
+  compact?: boolean;
+}
+const { dark = false, compact = false } = Astro.props;
+---
+
+<a href={url('/')} class="group flex items-center gap-3">
+  <svg class="size-10 shrink-0 sm:size-11" viewBox="0 0 40 40" fill="none" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+    <g class="origin-[20px_22px] transition-transform duration-700 group-hover:-translate-y-0.5">
+      <path d="M9 22a11 11 0 0 1 22 0" class="stroke-star" />
+      <path d="M20 6v3M8.7 10.7l2.1 2.1M31.3 10.7l-2.1 2.1" class="stroke-star" />
+    </g>
+    <path d="M4 27c4 0 4-2.5 8-2.5s4 2.5 8 2.5 4-2.5 8-2.5 4 2.5 8 2.5M4 33c4 0 4-2.5 8-2.5s4 2.5 8 2.5 4-2.5 8-2.5 4 2.5 8 2.5" class={dark ? 'stroke-lilac' : 'stroke-violet'} />
+  </svg>
+  <span class="leading-none">
+    <span class="font-heading block text-[1.7rem] leading-none sm:text-[1.9rem]">Azure Bay</span>
+    {!compact && <span class:list={['mt-1 block text-[0.6rem] font-semibold tracking-[0.28em]', dark ? 'text-olive-light' : 'text-olive']}>BOUTIQUE HOTEL · CRETE</span>}
+  </span>
+</a>

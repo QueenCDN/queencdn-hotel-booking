@@ -1,0 +1,41 @@
+---
+/** Price per night by season for one room: three columns with months, the price and the direct price. */
+import type { RoomPrice } from '../../data/prices';
+import { directDiscount, euro, seasons } from '../../data/prices';
+
+interface Props {
+  room: RoomPrice;
+  compact?: boolean;
+  class?: string;
+}
+const { room, compact = false, class: className } = Astro.props;
+const tone = { low: 'bg-sand-2', mid: 'bg-lilac-soft', high: 'bg-violet text-white' } as const;
+---
+
+<table class:list={['w-full border-separate border-spacing-x-1.5 border-spacing-y-0 text-left', className]}>
+  <caption class="sr-only">{room.name}: price per night by season, breakfast included</caption>
+  <thead>
+    <tr>
+      {
+        seasons.map((s) => (
+          <th scope="col" class:list={['rounded-t-[14px] px-3 pt-3 align-top font-normal', tone[s.id]]}>
+            <span class="block text-[0.72rem] font-semibold tracking-[0.12em] uppercase">{s.name}</span>
+            {!compact && <span class="mt-0.5 block text-[0.8rem] opacity-80">{s.months}</span>}
+          </th>
+        ))
+      }
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      {
+        seasons.map((s) => (
+          <td class:list={['rounded-b-[14px] px-3 pt-1 pb-3', tone[s.id]]}>
+            <span class:list={['serif num block leading-none', compact ? 'text-[1.5rem]' : 'text-[1.9rem]']}>{euro(room.prices[s.id])}</span>
+            <span class="mt-1 block text-[0.78rem] opacity-85">{euro(Math.round(room.prices[s.id] * (1 - directDiscount)))} direct</span>
+          </td>
+        ))
+      }
+    </tr>
+  </tbody>
+</table>

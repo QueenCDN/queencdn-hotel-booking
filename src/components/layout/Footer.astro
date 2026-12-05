@@ -1,0 +1,71 @@
+---
+/** Footer on cypress: about line, socials, stay / explore links, contact. */
+import Logo from '../ui/Logo.astro';
+import Social from '../ui/Social.astro';
+import { site } from '../../config/site';
+import { url } from '../../lib/url';
+
+const b = site.business;
+const cols = [
+  {
+    title: 'Stay',
+    links: [
+      { label: 'Rooms & suites', href: '/rooms' },
+      { label: 'Sea View Suite', href: '/rooms/sea-view-suite' },
+      { label: 'Family Room', href: '/rooms/family' },
+      { label: 'Book your stay', href: '/booking' },
+    ],
+  },
+  {
+    title: 'Explore',
+    links: [
+      { label: 'Location & map', href: '/location' },
+      { label: 'Places to visit', href: '/location#places' },
+      { label: 'Getting here', href: '/location#getting-here' },
+      { label: 'Contacts', href: '/contacts' },
+    ],
+  },
+];
+const year = new Date().getFullYear();
+---
+
+<footer class="on-dark mt-auto bg-cypress pt-16 pb-7 text-shell lg:pt-20">
+  <div class="container-site">
+    <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.15fr]">
+      <div class="sm:col-span-2 lg:col-span-1">
+        <Logo dark />
+        <p class="mt-6 max-w-[21rem] text-[0.95rem] text-shell/75">A family hotel of twelve rooms in Agia Marina, Chania. Open {b.season}.</p>
+        <Social class="mt-6" dark />
+      </div>
+      {
+        cols.map((c) => (
+          <nav aria-label={c.title}>
+            <h2 class="label mb-4 font-body">{c.title}</h2>
+            <ul class="space-y-2.5 text-[0.97rem] text-shell/85">
+              {c.links.map((l) => (
+                <li>
+                  <a href={url(l.href)} class="transition-colors hover:text-lilac">
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+      <div>
+        <h2 class="label mb-4 font-body">Contact</h2>
+        <address class="space-y-2.5 text-[0.97rem] text-shell/85 not-italic">
+          <p>{b.address.street}<br />{b.address.postalCode} {b.address.city}, Crete</p>
+          <p><a href={`tel:${b.phoneHref}`} class="transition-colors hover:text-lilac">{b.phone}</a></p>
+          <p><a href={`mailto:${b.email}`} class="transition-colors hover:text-lilac">{b.email}</a></p>
+          <p class="text-shell/65">{b.receptionText}</p>
+        </address>
+      </div>
+    </div>
+    <div class="mt-14 flex flex-col gap-2 border-t border-line-light pt-6 text-[0.82rem] text-shell/65 sm:flex-row sm:justify-between">
+      <p>© {year} {site.name} · {b.licence}</p>
+      <p>Portfolio project by <a href="https://github.com/QueenCDN" target="_blank" rel="noopener" class="underline-offset-4 hover:text-lilac hover:underline">queencdn</a> · fictional brand</p>
+    </div>
+  </div>
+</footer>

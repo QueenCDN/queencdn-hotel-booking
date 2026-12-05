@@ -1,0 +1,39 @@
+---
+/** Location: a full-width photo of Chania with a glass card of distances and a hotel pin. */
+import { Image } from 'astro:assets';
+import { ArrowRight, MapPin } from '@lucide/astro';
+import Icon from '../ui/Icon.astro';
+import { location } from '../../data/content';
+import { url } from '../../lib/url';
+---
+
+<section class="section-y pt-0!" aria-labelledby="location-title">
+  <div class="container-site">
+    <div class="relative overflow-hidden rounded-[28px] px-3 pt-52 pb-3 sm:px-6 sm:pt-72 sm:pb-6 lg:flex lg:min-h-[40rem] lg:items-center lg:justify-end lg:p-10">
+      <Image src={location.image} alt={location.imageAlt} widths={[640, 1100, 1600]} sizes="(min-width: 1320px) 1240px, 100vw" quality={60} class="absolute inset-0 size-full object-cover" />
+      <span class="glass-dark glass-tint absolute top-5 left-5 inline-flex items-center gap-2 rounded-full py-1.5 pr-4 pl-1.5 text-[0.86rem] font-semibold lg:top-[44%] lg:left-[28%]">
+        <span class="grid size-8 place-items-center rounded-full bg-violet"><MapPin size={16} stroke-width={2} aria-hidden="true" /></span>
+        Azure Bay · Agia Marina
+      </span>
+      <div class="glass glass-solid reveal relative rounded-[26px] p-6 sm:p-8 lg:w-[33rem] lg:p-10">
+        <p class="label">{location.label}</p>
+        <h2 id="location-title" class="h-md mt-3.5" set:html={location.title} />
+        <ul class="mt-6">
+          {
+            location.distances.map((d) => (
+              <li class="grid grid-cols-[2rem_1fr] items-center gap-3 border-t border-dashed border-cypress/25 py-3.5 sm:grid-cols-[2rem_1fr_auto]">
+                <Icon name={d.icon} size={20} class="text-violet" />
+                <div>
+                  <span class="serif num block text-[1.55rem] leading-none">{d.value}</span>
+                  <span class="text-[0.86rem] text-muted">{d.place}</span>
+                </div>
+                <span class="col-start-2 text-[0.84rem] text-muted sm:col-start-3 sm:text-right">{d.time}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <a href={url('/location')} class="link-u mt-5">Map and places to visit<ArrowRight aria-hidden="true" /></a>
+      </div>
+    </div>
+  </div>
+</section>

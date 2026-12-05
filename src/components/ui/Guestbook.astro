@@ -1,0 +1,67 @@
+---
+/** Guestbook: reviews as postcards with a photo stamp, room and month of stay. */
+import { Image } from 'astro:assets';
+import { Star } from '@lucide/astro';
+import { reviews } from '../../data/content';
+
+interface Props {
+  limit?: number;
+  class?: string;
+}
+const { limit, class: className } = Astro.props;
+const items = limit ? reviews.items.slice(0, limit) : reviews.items;
+const tilt = ['-rotate-[1.5deg]', 'rotate-1 lg:mt-7', '-rotate-[0.6deg]', 'rotate-[0.8deg]', '-rotate-1 lg:mt-7', 'rotate-[0.5deg]'];
+---
+
+<section class:list={['section-y', className]} aria-labelledby="guestbook-title">
+  <div class="container-site">
+    <div class="reveal mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between lg:mb-12">
+      <div>
+        <p class="label">{reviews.label}</p>
+        <h2 id="guestbook-title" class="h-lg mt-4" set:html={reviews.title} />
+      </div>
+      <div class="flex items-center gap-4">
+        <span class="serif num text-[3.75rem] leading-none">{reviews.score}</span>
+        <div>
+          <span class="flex gap-0.5 text-star" role="img" aria-label="Rated 9.4 out of 10">
+            {Array.from({ length: 5 }, () => <Star size={16} fill="currentColor" stroke-width={0} aria-hidden="true" />)}
+          </span>
+          <span class="mt-1 block text-[0.86rem] text-muted">{reviews.count}</span>
+        </div>
+      </div>
+    </div>
+    <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-8">
+      {
+        items.map((r, i) => (
+          <li class:list={['postcard reveal relative rounded-[6px] bg-shell px-6 pt-6 pb-5', tilt[i % tilt.length]]}>
+            <figure>
+              <span class="stamp-photo absolute top-4 right-4 h-[4.6rem] w-[3.9rem] overflow-hidden rounded-[4px] border-2 border-dashed border-olive/70 bg-shell p-[3px]" aria-hidden="true">
+                <Image src={r.stamp} alt="" width={120} height={144} quality={60} class="size-full object-cover" />
+              </span>
+              <blockquote class="serif mr-[4.6rem] text-[1.4rem] leading-[1.2]">“{r.text}”</blockquote>
+              <figcaption class="mt-5 flex items-end justify-between gap-3 border-t border-line pt-3.5 text-[0.88rem]">
+                <span>
+                  <b class="block font-semibold">{r.name}</b>
+                  <span class="text-muted">{r.from} · {r.room} · {r.month}</span>
+                </span>
+                <span class="flex shrink-0 gap-0.5 text-star" aria-hidden="true">
+                  {Array.from({ length: 5 }, () => <Star size={14} fill="currentColor" stroke-width={0} />)}
+                </span>
+              </figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .postcard {
+    box-shadow: 0 18px 36px -24px rgb(23 58 46 / 0.45);
+    transition: transform 0.4s ease;
+  }
+  .postcard:hover {
+    transform: rotate(0deg) translateY(-4px);
+  }
+</style>

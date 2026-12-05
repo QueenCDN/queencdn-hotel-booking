@@ -1,0 +1,64 @@
+---
+/** "Why book direct": a dark band over a pool photo with the comparison in a glass table. */
+import { Image } from 'astro:assets';
+import { ArrowRight, Check, X } from '@lucide/astro';
+import { direct } from '../../data/content';
+import { url } from '../../lib/url';
+---
+
+<section class="on-dark direct relative overflow-hidden bg-cypress text-white" aria-labelledby="direct-title">
+  <Image src={direct.image} alt="" widths={[800, 1400, 2000]} sizes="100vw" quality={55} class="absolute inset-0 size-full object-cover opacity-55" />
+  <div class="direct-shade absolute inset-0" aria-hidden="true"></div>
+  <div class="section-y container-site relative grid items-center gap-9 lg:grid-cols-[1fr_1.25fr] lg:gap-14">
+    <div class="reveal">
+      <p class="label">{direct.label}</p>
+      <h2 id="direct-title" class="h-lg mt-4" set:html={direct.title} />
+      <p class="mt-5 max-w-[27rem] text-[1.06rem] font-light text-white/90">{direct.text}</p>
+      <a href={url('/booking')} class="btn btn-white mt-7">Book direct<ArrowRight aria-hidden="true" /></a>
+    </div>
+    <div class="glass-dark reveal overflow-hidden rounded-[24px]">
+      <table class="w-full text-[0.86rem] sm:text-[0.95rem]">
+        <caption class="sr-only">Booking with Azure Bay directly compared with booking sites</caption>
+        <thead>
+          <tr class="text-[0.7rem] font-semibold tracking-[0.12em] uppercase sm:text-[0.75rem]">
+            <td class="p-3 sm:px-5 sm:py-4"></td>
+            <th scope="col" class="bg-violet/80 p-3 text-left font-semibold sm:px-5 sm:py-4">Azure Bay direct</th>
+            <th scope="col" class="p-3 text-left font-semibold sm:px-5 sm:py-4">Booking sites</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            direct.rows.map((r) => (
+              <tr class="border-t border-white/15">
+                <th scope="row" class="p-3 text-left font-normal sm:px-5 sm:py-4">{r.name}</th>
+                <td class="bg-lilac/14 p-3 font-semibold sm:px-5 sm:py-4">
+                  <span class="flex items-start gap-2">
+                    <Check size={17} stroke-width={2} class="mt-0.5 shrink-0 text-lilac" aria-hidden="true" />
+                    {r.us}
+                  </span>
+                </td>
+                <td class="p-3 text-white/75 sm:px-5 sm:py-4">
+                  <span class="flex items-start gap-2">
+                    {r.themNo && <X size={16} stroke-width={2} class="mt-0.5 shrink-0 text-[#f4b39b]" aria-hidden="true" />}
+                    {r.them}
+                  </span>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<style>
+  .direct-shade {
+    background: linear-gradient(90deg, rgb(23 58 46 / 0.94) 0%, rgb(23 58 46 / 0.6) 55%, rgb(60 34 92 / 0.5));
+  }
+  @media (width < 64rem) {
+    .direct-shade {
+      background: linear-gradient(180deg, rgb(23 58 46 / 0.94) 0%, rgb(23 58 46 / 0.7) 60%, rgb(60 34 92 / 0.6));
+    }
+  }
+</style>

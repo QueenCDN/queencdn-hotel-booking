@@ -1,0 +1,146 @@
+---
+/** Top bar (book direct offer, address, phone) and sticky glass header with menu and "Book now". */
+import { ArrowUpRight, BadgePercent, MapPin, Menu, MessageCircle, Phone, X } from '@lucide/astro';
+import Logo from '../ui/Logo.astro';
+import Social from '../ui/Social.astro';
+import { site } from '../../config/site';
+import { bookCta, navigation } from '../../config/navigation';
+import { pagePath, url } from '../../lib/url';
+
+const current = pagePath(Astro.url.pathname);
+const isActive = (href: string) => current === href || current.startsWith(`${href}/`);
+const b = site.business;
+const tel = `tel:${b.phoneHref}`;
+---
+
+<div class="on-dark bg-cypress text-[0.84rem] text-shell">
+  <div class="container-site flex h-10 items-center justify-between gap-4">
+    <p class="flex min-w-0 items-center gap-2 truncate">
+      <BadgePercent size={15} stroke-width={1.7} class="shrink-0 text-lilac" aria-hidden="true" />
+      <span><b class="font-semibold text-lilac">Book direct:</b> −10%<span class="hidden sm:inline"> and late check-out until {b.lateCheckOut}</span><span class="sm:hidden"> + late check-out</span></span>
+    </p>
+    <div class="flex items-center gap-6">
+      <span class="hidden items-center gap-1.5 lg:inline-flex"><MapPin size={15} stroke-width={1.7} class="text-lilac" aria-hidden="true" />Agia Marina, Chania, Crete</span>
+      <a href={tel} class="hidden items-center gap-1.5 transition-colors hover:text-lilac md:inline-flex"><Phone size={15} stroke-width={1.7} class="text-lilac" aria-hidden="true" />{b.phone}</a>
+    </div>
+  </div>
+</div>
+
+<header class="site-header sticky top-0 z-40">
+  <div class="container-site flex h-[4.5rem] items-center justify-between gap-6 lg:h-[5.25rem]">
+    <Logo />
+    <nav aria-label="Main" class="hidden md:block">
+      <ul class="flex gap-9 text-[1rem] font-medium">
+        {
+          navigation.map((item) => (
+            <li>
+              <a href={url(item.href)} class="nav-link" aria-current={isActive(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="flex items-center gap-2.5">
+      <a href={site.social.whatsapp} target="_blank" rel="noopener" class="hidden size-11 place-items-center rounded-full border-[1.5px] border-line-strong transition-colors hover:border-violet hover:text-violet sm:grid">
+        <MessageCircle size={18} stroke-width={1.7} aria-hidden="true" />
+        <span class="sr-only">WhatsApp</span>
+      </a>
+      <a href={url(bookCta.href)} class="btn btn-violet hidden min-h-12! sm:inline-flex">{bookCta.label}</a>
+      <button type="button" class="grid size-11 place-items-center rounded-full border-[1.5px] border-line-strong md:hidden" aria-expanded="false" aria-controls="mobile-menu" data-menu-open>
+        <Menu size={20} stroke-width={1.7} aria-hidden="true" />
+        <span class="sr-only">Open menu</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="fixed inset-0 z-50 flex flex-col bg-sand md:hidden" hidden data-menu>
+    <div class="container-site flex h-[4.5rem] shrink-0 items-center justify-between border-b border-line">
+      <Logo compact />
+      <button type="button" class="grid size-11 place-items-center rounded-full border-[1.5px] border-line-strong" data-menu-close>
+        <X size={20} stroke-width={1.7} aria-hidden="true" />
+        <span class="sr-only">Close menu</span>
+      </button>
+    </div>
+    <nav aria-label="Mobile" class="container-site flex-1 overflow-y-auto py-8">
+      <ul>
+        {
+          [{ label: 'Home', href: '/' }, ...navigation, { label: 'Book your stay', href: '/booking' }].map((item) => (
+            <li class="border-b border-line">
+              <a href={url(item.href)} class="font-heading flex items-center justify-between py-4 text-[2.3rem] leading-none aria-[current=page]:text-violet" aria-current={item.href === current || (item.href !== '/' && isActive(item.href)) ? 'page' : undefined}>
+                {item.label}
+                <ArrowUpRight size={22} stroke-width={1.4} aria-hidden="true" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-8 flex flex-col gap-3">
+        <a href={url(bookCta.href)} class="btn btn-violet">{bookCta.label}</a>
+        <a href={tel} class="btn btn-line"><Phone aria-hidden="true" />{b.phone}</a>
+      </div>
+      <Social class="mt-6" />
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    background: rgb(243 234 219 / 0.78);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    transition: box-shadow 0.3s;
+  }
+  .site-header.is-stuck {
+    box-shadow:
+      inset 0 -1px 0 rgb(23 58 46 / 0.1),
+      0 12px 30px -24px rgb(23 58 46 / 0.6);
+  }
+  .nav-link {
+    position: relative;
+    padding-block: 0.35rem;
+    transition: color 0.2s;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 100%;
+    bottom: 0;
+    height: 1.5px;
+    background: var(--color-violet);
+    transition: right 0.3s ease;
+  }
+  .nav-link:hover,
+  .nav-link[aria-current='page'] {
+    color: var(--color-violet);
+  }
+  .nav-link:hover::after,
+  .nav-link[aria-current='page']::after {
+    right: 0;
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('.site-header');
+  const onScroll = () => header?.classList.toggle('is-stuck', window.scrollY > 40);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+  const closeBtn = document.querySelector<HTMLButtonElement>('[data-menu-close]');
+  const setOpen = (o: boolean) => {
+    if (!menu || !openBtn) return;
+    menu.hidden = !o;
+    openBtn.setAttribute('aria-expanded', String(o));
+    document.documentElement.style.overflow = o ? 'hidden' : '';
+    (o ? closeBtn : openBtn)?.focus();
+  };
+  openBtn?.addEventListener('click', () => setOpen(true));
+  closeBtn?.addEventListener('click', () => setOpen(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu && !menu.hidden) setOpen(false);
+  });
+</script>

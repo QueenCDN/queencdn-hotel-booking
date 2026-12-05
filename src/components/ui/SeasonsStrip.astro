@@ -1,0 +1,59 @@
+---
+/** Twelve months coloured by season: "from" price per night and sea temperature. The current month is marked. */
+import { monthSeason, months } from '../../data/prices';
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+const tone = { low: 'bg-sand-2', mid: 'bg-lilac-soft', high: 'bg-violet text-white' } as const;
+---
+
+<div class={className}>
+  <ol class="grid grid-cols-4 gap-1.5 sm:grid-cols-6 lg:grid-cols-12" data-seasons>
+    {
+      months.map((m, i) => {
+        const s = monthSeason[i];
+        return (
+          <li class:list={['month relative rounded-[14px] px-2 py-3 text-center', s ? tone[s] : 'bg-cypress/6 text-muted']} data-month={i}>
+            <span class="block text-[0.72rem] font-semibold tracking-[0.1em] uppercase opacity-80">{m.m}</span>
+            <span class="serif num mt-1.5 block text-[1.3rem] leading-none">{m.price ? `€${m.price}` : '—'}</span>
+            <span class="mt-1 block text-[0.72rem] opacity-85">{m.sea ? `sea ${m.sea}°` : 'closed'}</span>
+          </li>
+        );
+      })
+    }
+  </ol>
+  <ul class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[0.86rem] text-muted">
+    <li class="inline-flex items-center gap-2"><i class="size-3 rounded-[4px] bg-sand-2"></i>Low season</li>
+    <li class="inline-flex items-center gap-2"><i class="size-3 rounded-[4px] bg-lilac-soft"></i>Mid season</li>
+    <li class="inline-flex items-center gap-2"><i class="size-3 rounded-[4px] bg-violet"></i>High season</li>
+    <li class="inline-flex items-center gap-2"><i class="size-3 rounded-[4px] bg-cypress/10"></i>Closed in winter</li>
+  </ul>
+</div>
+
+<style>
+  .month.is-now {
+    box-shadow: inset 0 0 0 2px var(--color-cypress);
+  }
+  .month.is-now::after {
+    content: 'now';
+    position: absolute;
+    top: -0.55rem;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.05rem 0.45rem;
+    border-radius: 999px;
+    background: var(--color-cypress);
+    color: var(--color-shell);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+</style>
+
+<script>
+  const m = new Date().getMonth();
+  document.querySelectorAll(`[data-seasons] [data-month="${m}"]`).forEach((el) => el.classList.add('is-now'));
+</script>

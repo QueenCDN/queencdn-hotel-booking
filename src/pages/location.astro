@@ -1,0 +1,125 @@
+---
+/** Location: opener with distances, a map of the hotel and places, places to visit, how to get here. */
+import { Image, getImage } from 'astro:assets';
+import { ArrowRight, Clock, Lightbulb, MapPin } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageOpener from '../components/ui/PageOpener.astro';
+import MapView from '../components/ui/MapView.astro';
+import Icon from '../components/ui/Icon.astro';
+import CtaBand from '../components/ui/CtaBand.astro';
+import { gettingHere, location, pages, places } from '../data/content';
+import { site } from '../config/site';
+import type { MapPoint } from '../lib/map';
+import { breadcrumbSchema } from '../lib/schema';
+
+const b = site.business;
+const thumbs = await Promise.all(places.map((p) => getImage({ src: p.image, width: 480, height: 240, fit: 'cover', format: 'webp', quality: 60 })));
+const points: MapPoint[] = [
+  { id: 'hotel', lat: b.geo.lat, lng: b.geo.lng, label: 'Azure Bay', kind: 'hotel', popup: `<div class="pop"><div><b>Azure Bay</b><p>${b.address.street}, ${b.address.postalCode} ${b.address.city}</p></div></div>` },
+  ...places
+    .filter((p) => p.id !== 'beach' && p.id !== 'lighthouse')
+    .map((p) => ({
+      id: p.id,
+      lat: p.lat,
+      lng: p.lng,
+      label: p.name,
+      kind: 'place' as const,
+      popup: `<div class="pop"><img src="${thumbs[places.indexOf(p)].src}" alt="" width="240" height="120" loading="lazy"><div><b>${p.name}</b><p>${p.distance} · ${p.time}</p></div></div>`,
+    })),
+];
+---
+
+<BaseLayout title={pages.location.title} description={pages.location.description} schema={[breadcrumbSchema([{ name: 'Location', path: '/location' }])]}>
+  <PageOpener label="Location" title="Between the beach <em>and Chania.</em>" intro="Agia Marina is a small resort 9 km west of Chania, with a long sandy beach, tavernas on the promenade and a view of Thodorou island. Everything is close, nothing is loud." image={location.image} imageAlt={location.imageAlt}>
+    <address class="mt-6 flex items-start gap-2.5 text-[1rem] not-italic">
+      <MapPin size={19} stroke-width={1.7} class="mt-0.5 shrink-0 text-violet" aria-hidden="true" />
+      <span>{b.address.street}, {b.address.postalCode} {b.address.city}, Crete, Greece</span>
+    </address>
+    <Fragment slot="note">
+      <ul class="grid grid-cols-3 gap-3 text-center">
+        {
+          location.distances.slice(0, 3).map((d) => (
+            <li>
+              <span class="serif num block text-[1.5rem] leading-none">{d.value}</span>
+              <span class="mt-1 block text-[0.75rem] leading-tight text-white/85">{d.place.replace(' (CHQ)', '').replace('Agia Marina ', '').replace('Chania old Venetian ', 'Chania ')}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </Fragment>
+  </PageOpener>
+
+  <section class="pb-14 lg:pb-22" aria-labelledby="map-title">
+    <div class="container-site grid gap-6 lg:grid-cols-[1fr_22rem] lg:gap-8">
+      <h2 id="map-title" class="sr-only">Map of the hotel and places around</h2>
+      <MapView points={points} fit label="Map: Azure Bay and places to visit in West Crete" class="h-[26rem] sm:h-[32rem] lg:h-[36rem]" />
+      <ul class="flex flex-col justify-center">
+        {
+          location.distances.map((d) => (
+            <li class="grid grid-cols-[2.25rem_1fr] items-center gap-3 border-t border-dashed border-cypress/25 py-4 last:border-b">
+              <span class="grid size-9 place-items-center rounded-full bg-lilac-soft text-violet"><Icon name={d.icon} size={17} /></span>
+              <div>
+                <span class="serif num block text-[1.6rem] leading-none">{d.value}</span>
+                <span class="text-[0.9rem]">{d.place}</span>
+                <span class="block text-[0.84rem] text-muted">{d.time}</span>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section id="places" class="section-y scroll-mt-24 bg-shell" aria-labelledby="places-title">
+    <div class="container-site">
+      <div class="reveal mb-10 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p class="label">Places to visit</p>
+          <h2 id="places-title" class="h-lg mt-4">Days out in <em>West Crete.</em></h2>
+        </div>
+        <p class="max-w-[25rem] text-muted">Our favourite trips, from a one-minute walk to a full day. We book boats, cars and tickets at reception.</p>
+      </div>
+      <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          places.map((p) => (
+            <li class="reveal flex flex-col overflow-hidden rounded-[22px] bg-sand">
+              <div class="photo zoom relative h-56 rounded-b-none!">
+                <Image src={p.image} alt={p.alt} widths={[420, 700]} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" quality={60} class="absolute inset-0" />
+                <span class="glass-dark glass-tint absolute top-3 left-3 rounded-full px-3 py-1.5 text-[0.82rem] font-semibold">{p.distance}</span>
+              </div>
+              <div class="flex flex-1 flex-col p-5">
+                <h3 class="text-[1.7rem] leading-none">{p.name}</h3>
+                <p class="mt-1.5 flex items-center gap-1.5 text-[0.86rem] text-muted"><Clock size={15} stroke-width={1.7} aria-hidden="true" />{p.time}</p>
+                <p class="mt-3 text-[0.95rem]">{p.text}</p>
+                <p class="mt-auto flex gap-2 pt-4 text-[0.88rem] text-olive"><Lightbulb size={17} stroke-width={1.7} class="mt-0.5 shrink-0" aria-hidden="true" />{p.tip}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section id="getting-here" class="section-y scroll-mt-24" aria-labelledby="getting-title">
+    <div class="container-site">
+      <div class="reveal mb-10">
+        <p class="label">Getting here</p>
+        <h2 id="getting-title" class="h-lg mt-4">Plane, ferry, <em>car or bus.</em></h2>
+      </div>
+      <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          gettingHere.map((g) => (
+            <li class="reveal rounded-[22px] bg-shell p-6">
+              <span class="grid size-12 place-items-center rounded-full bg-violet text-white"><Icon name={g.icon} size={21} /></span>
+              <h3 class="mt-5 text-[1.55rem] leading-[1.05]">{g.title}</h3>
+              <p class="mt-3 text-[0.93rem] text-cypress/85">{g.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <a href="https://www.openstreetmap.org/?mlat=35.5196&mlon=23.9246#map=15/35.5196/23.9246" target="_blank" rel="noopener" class="link-u mt-8">Open in OpenStreetMap<ArrowRight aria-hidden="true" /></a>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

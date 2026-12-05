@@ -1,0 +1,281 @@
+---
+/**
+ * Booking request: dates, guests, room, contact details, extras and a live price summary (each night priced by its season, −10% direct).
+ * Prefilled from ?in=&out=&guests=&room=. Demo form: validation + success state, nothing is sent.
+ */
+import { Image } from 'astro:assets';
+import { ArrowRight, CalendarCheck, Check, CircleCheck, Phone } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { booking, pages } from '../data/content';
+import { roomPrices, euro } from '../data/prices';
+import { defaultGuests, defaultStay, guestOptions, iso } from '../lib/stay';
+import { breadcrumbSchema } from '../lib/schema';
+import { site } from '../config/site';
+import { url } from '../lib/url';
+
+const { checkIn, checkOut } = defaultStay();
+const b = site.business;
+const extras = [
+  { value: 'transfer', label: 'Airport transfer', note: 'free for 5+ nights' },
+  { value: 'cot', label: 'Baby cot', note: 'free' },
+  { value: 'late', label: 'Late check-out until 14:00', note: 'free if the room is free' },
+  { value: 'occasion', label: 'Special occasion', note: 'tell us in the comment' },
+];
+---
+
+<BaseLayout title={pages.booking.title} description={pages.booking.description} schema={[breadcrumbSchema([{ name: 'Booking', path: '/booking' }])]}>
+  <section class="relative pt-8 pb-14 lg:pt-12 lg:pb-22" aria-labelledby="page-title">
+    <div class="container-site relative">
+      <span class="glow top-40 -left-16 h-[320px] w-[420px] bg-violet/30" aria-hidden="true"></span>
+
+      <div class="relative z-[1] grid items-start gap-10 lg:grid-cols-[1fr_25rem] lg:gap-14">
+        <div class="min-w-0" data-form-wrap>
+          <p class="label">{booking.label}</p>
+          <h1 id="page-title" class="h-display mt-4" set:html={booking.title} />
+          <p class="mt-5 max-w-[34rem] text-[1.06rem] font-light text-cypress/85">{booking.intro}</p>
+          <ul class="mt-6 grid gap-2 sm:grid-cols-2">
+            {booking.perks.map((p) => <li class="flex items-center gap-2 text-[0.95rem]"><Check size={17} stroke-width={2} class="shrink-0 text-violet" aria-hidden="true" />{p}</li>)}
+          </ul>
+
+          <form name="booking" class="mt-9 space-y-8 rounded-[26px] bg-shell p-5 sm:p-8" novalidate data-demo-form data-booking-form>
+            <fieldset>
+              <legend class="serif text-[1.7rem] leading-none">Your dates</legend>
+              <div class="mt-5 grid gap-4 sm:grid-cols-3">
+                <div>
+                  <label for="b-in" class="field-label">Check-in</label>
+                  <input id="b-in" name="checkIn" type="date" class="field" required value={iso(checkIn)} data-in />
+                </div>
+                <div>
+                  <label for="b-out" class="field-label">Check-out</label>
+                  <input id="b-out" name="checkOut" type="date" class="field" required value={iso(checkOut)} data-out />
+                </div>
+                <div>
+                  <label for="b-guests" class="field-label">Guests</label>
+                  <select id="b-guests" name="guests" class="field" data-guests>
+                    {guestOptions.map((g) => <option value={g.value} selected={g.value === defaultGuests}>{g.label}</option>)}
+                  </select>
+                </div>
+              </div>
+              <p class="mt-3 text-[0.86rem] text-muted">We are open from April to October. Check-in from {b.checkIn}, check-out until {b.checkOut}.</p>
+            </fieldset>
+
+            <fieldset data-required-group="room">
+              <legend class="serif text-[1.7rem] leading-none">Room</legend>
+              <div class="mt-5 grid gap-2.5 sm:grid-cols-2">
+                {
+                  roomPrices.map((r, i) => (
+                    <label class="room-opt relative block cursor-pointer">
+                      <input type="radio" name="room" value={r.id} class="peer sr-only" checked={i === 0} data-max={r.maxGuests} />
+                      <span class="flex items-center justify-between gap-3 rounded-[16px] border-[1.5px] border-line-strong px-4 py-3.5 transition-colors peer-checked:border-violet peer-checked:bg-violet/8 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-violet peer-disabled:cursor-not-allowed peer-disabled:opacity-45">
+                        <span>
+                          <span class="block font-semibold">{r.name}</span>
+                          <span class="text-[0.84rem] text-muted">Room {r.number} · up to {r.maxGuests} guests</span>
+                        </span>
+                        <span class="text-right text-[0.84rem] text-muted">from<span class="serif block text-[1.3rem] leading-none text-cypress">{euro(r.prices.low)}</span></span>
+                      </span>
+                    </label>
+                  ))
+                }
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend class="serif text-[1.7rem] leading-none">Your details</legend>
+              <div class="mt-5 grid gap-4 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+                  <label for="b-name" class="field-label">Full name</label>
+                  <input id="b-name" name="name" type="text" class="field" required autocomplete="name" placeholder="Anna Schmidt" />
+                </div>
+                <div>
+                  <label for="b-email" class="field-label">Email</label>
+                  <input id="b-email" name="email" type="email" class="field" required autocomplete="email" placeholder="anna@example.com" />
+                </div>
+                <div>
+                  <label for="b-phone" class="field-label">Phone or WhatsApp</label>
+                  <input id="b-phone" name="phone" type="tel" class="field" required autocomplete="tel" placeholder="+49 151 234 5678" pattern="[0-9+ ]{7,}" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="b-arrival" class="field-label">Arrival time (optional)</label>
+                  <select id="b-arrival" name="arrival" class="field">
+                    <option value="">I don't know yet</option>
+                    <option>Before 15:00 (we keep your bags)</option>
+                    <option>15:00–18:00</option>
+                    <option>18:00–23:00</option>
+                    <option>After 23:00 (late flight)</option>
+                  </select>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend class="serif text-[1.7rem] leading-none">Extras</legend>
+              <div class="mt-5 flex flex-wrap gap-2">
+                {
+                  extras.map((e) => (
+                    <label class="relative">
+                      <input type="checkbox" name="extras" value={e.value} class="peer sr-only" />
+                      <span class="chip h-auto py-2 whitespace-normal peer-checked:border-cypress peer-checked:bg-cypress peer-checked:text-shell peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-violet">
+                        {e.label} <span class="text-[0.78rem] opacity-70">· {e.note}</span>
+                      </span>
+                    </label>
+                  ))
+                }
+              </div>
+              <label for="b-comment" class="field-label mt-5">Comment (optional)</label>
+              <textarea id="b-comment" name="comment" class="field" placeholder="Twin beds, a quiet room, an anniversary, a question about the transfer…"></textarea>
+            </fieldset>
+
+            <div class="space-y-4 border-t border-line pt-6">
+              <label class="flex items-start gap-3 text-[0.92rem]">
+                <input type="checkbox" name="agree" required class="mt-1 size-4.5 shrink-0 accent-violet" />
+                <span>I agree that Azure Bay uses my details to answer this request. No payment now: you pay at the hotel.</span>
+              </label>
+              <p class="rounded-[12px] bg-[#b3412b]/10 px-4 py-3 text-[0.9rem] text-[#8f321f]" data-form-error hidden></p>
+              <button type="submit" class="btn btn-violet btn-lg w-full sm:w-auto">Send booking request<ArrowRight aria-hidden="true" /></button>
+            </div>
+          </form>
+
+          <div class="mt-9 rounded-[26px] bg-shell p-7 sm:p-10" data-form-success hidden tabindex="-1">
+            <CircleCheck size={44} stroke-width={1.4} class="text-violet" aria-hidden="true" />
+            <h2 class="h-md mt-4">Thank you, <em data-success-name>we got it.</em></h2>
+            <p class="mt-4 max-w-[34rem] text-[1.04rem] text-cypress/85">Your request <b data-success-ref>AB-0000</b> for the <b data-success-room>room</b>, <b data-success-dates>dates</b> is with us. We confirm by email within two hours (8:00–23:00). Nothing has been charged.</p>
+            <p class="mt-3 text-[0.86rem] text-muted">This is a portfolio demo: the form is not sent anywhere.</p>
+            <div class="mt-6 flex flex-wrap gap-3">
+              <a href={url('/location')} class="btn btn-dark">Plan your trip<ArrowRight aria-hidden="true" /></a>
+              <button type="button" class="btn btn-line" data-form-reset>Make another request</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="lg:sticky lg:top-28" aria-labelledby="summary-title">
+          <div class="relative overflow-hidden rounded-[28px]">
+            <Image src={booking.image} alt={booking.imageAlt} widths={[480, 800]} sizes="(min-width: 1024px) 25rem, 100vw" quality={60} class="absolute inset-0 size-full object-cover" />
+            <div class="relative p-3 pt-40 sm:p-4 sm:pt-48">
+              <div class="glass glass-solid rounded-[22px] p-5 sm:p-6" aria-live="polite" data-summary>
+                <h2 id="summary-title" class="flex items-center gap-2 font-body text-[0.75rem] font-semibold tracking-[0.16em] text-olive uppercase"><CalendarCheck size={16} stroke-width={1.8} aria-hidden="true" />Your stay</h2>
+                <p class="serif mt-3 text-[1.7rem] leading-none" data-s-room>Garden Double</p>
+                <p class="mt-2 text-[0.92rem] text-muted" data-s-dates>—</p>
+                <ul class="mt-4 space-y-1.5 border-t border-line pt-4 text-[0.92rem]" data-s-lines></ul>
+                <dl class="mt-3 space-y-1.5 border-t border-line pt-3 text-[0.92rem]">
+                  <div class="flex justify-between"><dt>Direct discount −10%</dt><dd class="font-semibold text-violet" data-s-discount>—</dd></div>
+                  <div class="flex items-baseline justify-between border-t border-line pt-3"><dt class="font-semibold">Total</dt><dd class="serif text-[2rem] leading-none" data-s-total>—</dd></div>
+                </dl>
+                <p class="mt-3 text-[0.8rem] text-muted" data-s-note>Breakfast, sunbeds, Wi-Fi and parking included. Pay at the hotel.</p>
+              </div>
+            </div>
+          </div>
+          <a href={`tel:${b.phoneHref}`} class="mt-4 flex items-center justify-center gap-2 text-[0.95rem] transition-colors hover:text-violet"><Phone size={17} stroke-width={1.7} class="text-violet" aria-hidden="true" />Prefer to call? {b.phone}</a>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { initDemoForm } from '../lib/demo-form';
+  import { roomPrices, seasons, monthSeason, euro, directDiscount } from '../data/prices';
+  import { addDays, guestOptions, guestsCount, iso, nightsBetween, parseIso, prettyDate } from '../lib/stay';
+
+  const form = document.querySelector<HTMLFormElement>('[data-booking-form]');
+  if (form) {
+    const inEl = form.querySelector<HTMLInputElement>('[data-in]')!;
+    const outEl = form.querySelector<HTMLInputElement>('[data-out]')!;
+    const guestsEl = form.querySelector<HTMLSelectElement>('[data-guests]')!;
+    const radios = [...form.querySelectorAll<HTMLInputElement>('input[name=room]')];
+    const $ = (s: string) => document.querySelector<HTMLElement>(s)!;
+    const today = new Date();
+    inEl.min = iso(addDays(today, 1));
+
+    // Prefill from the address: ?in=&out=&guests=&room=
+    const q = new URLSearchParams(location.search);
+    const qIn = parseIso(q.get('in'));
+    const qOut = parseIso(q.get('out'));
+    if (qIn && qIn > today) inEl.value = iso(qIn);
+    if (qOut && qIn && qOut > qIn) outEl.value = iso(qOut);
+    if (q.get('guests') && guestOptions.some((g) => g.value === q.get('guests'))) guestsEl.value = q.get('guests')!;
+    const qRoom = radios.find((r) => r.value === q.get('room'));
+    if (qRoom) qRoom.checked = true;
+
+    // Default dates from the build may be in the past
+    if (!parseIso(inEl.value) || parseIso(inEl.value)! <= today) {
+      let d = addDays(today, 21);
+      while (monthSeason[d.getMonth()] === null) d = addDays(d, 7);
+      inEl.value = iso(d);
+      outEl.value = iso(addDays(d, 5));
+    }
+
+    const update = () => {
+      const a = parseIso(inEl.value);
+      let b = parseIso(outEl.value);
+      if (a && (!b || b <= a)) {
+        b = addDays(a, 5);
+        outEl.value = iso(b);
+      }
+      if (a) outEl.min = iso(addDays(a, 1));
+
+      // Rooms that cannot take this many guests are disabled
+      const n = guestsCount(guestsEl.value);
+      radios.forEach((r) => (r.disabled = Number(r.dataset.max) < n));
+      let chosen = radios.find((r) => r.checked && !r.disabled);
+      if (!chosen) {
+        chosen = radios.find((r) => !r.disabled);
+        if (chosen) chosen.checked = true;
+      }
+      const room = roomPrices.find((r) => r.id === chosen?.value) ?? roomPrices[0];
+      $('[data-s-room]').textContent = room.name;
+
+      const lines = $('[data-s-lines]');
+      lines.innerHTML = '';
+      if (!a || !b) return;
+      const nights = nightsBetween(a, b);
+      $('[data-s-dates]').textContent = `${prettyDate(a)} → ${prettyDate(b)} · ${nights} night${nights === 1 ? '' : 's'} · ${guestOptions.find((g) => g.value === guestsEl.value)?.label}`;
+
+      // Group the nights by season
+      const groups = new Map<string, { count: number; price: number }>();
+      let total = 0;
+      let closed = 0;
+      for (let d = new Date(a); d < b; d = addDays(d, 1)) {
+        const s = monthSeason[d.getMonth()];
+        if (!s) {
+          closed++;
+          continue;
+        }
+        const price = room.prices[s];
+        const key = seasons.find((x) => x.id === s)!.name;
+        const g = groups.get(key) ?? { count: 0, price };
+        g.count++;
+        groups.set(key, g);
+        total += price;
+      }
+      groups.forEach((g, name) => {
+        const li = document.createElement('li');
+        li.className = 'flex justify-between gap-3';
+        li.innerHTML = `<span>${g.count} × ${euro(g.price)} <span class="text-muted">· ${name.toLowerCase()}</span></span><span>${euro(g.count * g.price)}</span>`;
+        lines.append(li);
+      });
+      outEl.setCustomValidity(closed ? 'We are open April to October' : '');
+      const discount = Math.round(total * directDiscount);
+      $('[data-s-discount]').textContent = `−${euro(discount)}`;
+      $('[data-s-total]').textContent = euro(total - discount);
+      $('[data-s-note]').textContent = closed
+        ? `${closed} night${closed === 1 ? '' : 's'} fall in November–March, when we are closed. Please pick dates from April to October.`
+        : nights >= 5
+          ? 'Airport transfer included (5+ nights). Breakfast, sunbeds, Wi-Fi and parking included. Pay at the hotel.'
+          : 'Breakfast, sunbeds, Wi-Fi and parking included. Pay at the hotel.';
+    };
+
+    form.addEventListener('change', update);
+    update();
+
+    initDemoForm(form, (data) => {
+      const room = roomPrices.find((r) => r.id === data.get('room'));
+      const a = parseIso(String(data.get('checkIn')));
+      const b = parseIso(String(data.get('checkOut')));
+      const first = String(data.get('name') || '').trim().split(/\s+/)[0];
+      $('[data-success-name]').textContent = first ? `${first}.` : 'we got it.';
+      $('[data-success-ref]').textContent = `AB-${Math.floor(1000 + Math.random() * 9000)}`;
+      $('[data-success-room]').textContent = room?.name ?? 'room';
+      $('[data-success-dates]').textContent = a && b ? `${prettyDate(a)} – ${prettyDate(b)}` : 'your dates';
+    });
+  }
+</script>

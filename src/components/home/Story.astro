@@ -1,0 +1,61 @@
+---
+/** Story of the house: three photos, text, facts and a strip of the main amenities. */
+import { Image } from 'astro:assets';
+import { ArrowRight } from '@lucide/astro';
+import Icon from '../ui/Icon.astro';
+import { amenities, story } from '../../data/content';
+import { url } from '../../lib/url';
+
+const [big, ...small] = story.images;
+---
+
+<section class="section-y" aria-labelledby="story-title">
+  <div class="container-site">
+    <div class="grid items-center gap-9 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
+      <div class="reveal grid grid-cols-[1.2fr_1fr] grid-rows-[10.5rem_10.5rem] gap-3 sm:grid-rows-[14.5rem_14.5rem] sm:gap-3.5">
+        <div class="photo row-span-2">
+          <Image src={big.image} alt={big.alt} widths={[420, 700, 900]} sizes="(min-width: 1024px) 26vw, 55vw" quality={62} class="absolute inset-0" />
+        </div>
+        {
+          small.map((p) => (
+            <div class="photo">
+              <Image src={p.image} alt={p.alt} widths={[320, 560]} sizes="(min-width: 1024px) 20vw, 45vw" quality={60} class="absolute inset-0" />
+            </div>
+          ))
+        }
+      </div>
+      <div>
+        <p class="label">{story.label}</p>
+        <h2 id="story-title" class="h-md mt-4 lg:text-[4rem]!" set:html={story.title} />
+        <p class="mt-5 text-[1.06rem] font-light text-cypress/85 lg:text-[1.12rem]">{story.text}</p>
+        <ul class="mt-7 grid grid-cols-3 border-t border-line">
+          {
+            story.facts.map((f) => (
+              <li class="pt-4">
+                <span class="serif num block text-[1.9rem] leading-none sm:text-[2.3rem] lg:text-[2.75rem]">{f.value}</span>
+                <span class="text-[0.84rem] text-muted">{f.text}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="reveal mt-12 rounded-[24px] bg-shell p-5 sm:p-6 lg:mt-16 lg:flex lg:items-center lg:gap-8 lg:p-7">
+      <h3 class="serif shrink-0 text-[1.6rem] leading-tight lg:w-48">Included in <em>every stay</em></h3>
+      <ul class="mt-4 grid flex-1 grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-3 lg:mt-0 lg:grid-cols-6">
+        {
+          amenities.slice(0, 6).map((a) => (
+            <li class="flex items-center gap-3 text-[0.9rem] leading-tight font-medium">
+              <span class="grid size-11 shrink-0 place-items-center rounded-full bg-lilac-soft text-violet">
+                <Icon name={a.icon} size={19} />
+              </span>
+              {a.title}
+            </li>
+          ))
+        }
+      </ul>
+      <a href={url('/rooms#amenities')} class="link-u mt-5 shrink-0 lg:mt-0">All amenities<ArrowRight aria-hidden="true" /></a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,205 @@
+---
+/**
+ * Glass booking bar: check-in, check-out, guests and a live summary ("5 nights · from €780 · −10% booked direct").
+ * Submits (GET) to the booking page with ?in=&out=&guests=, where the request form is prefilled.
+ */
+import { ArrowRight, CalendarDays, Users } from '@lucide/astro';
+import { url } from '../../lib/url';
+import { cheapestStay, defaultGuests, defaultStay, guestOptions, guestsCount, iso, prettyDate } from '../../lib/stay';
+import { euro } from '../../data/prices';
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+
+const { checkIn, checkOut } = defaultStay();
+const best = cheapestStay(checkIn, checkOut, guestsCount(defaultGuests))!;
+---
+
+<form action={url('/booking')} method="get" class:list={['book-bar glass', className]} data-book-bar aria-label="Check availability">
+  <label class="bb-field" data-date-field>
+    <span class="field-label">Check-in</span>
+    <span class="bb-value"><CalendarDays aria-hidden="true" /><span data-date-text>{prettyDate(checkIn)}</span></span>
+    <input type="date" name="in" value={iso(checkIn)} required class="bb-input" data-in />
+  </label>
+  <label class="bb-field" data-date-field>
+    <span class="field-label">Check-out</span>
+    <span class="bb-value"><CalendarDays aria-hidden="true" /><span data-date-text>{prettyDate(checkOut)}</span></span>
+    <input type="date" name="out" value={iso(checkOut)} required class="bb-input" data-out />
+  </label>
+  <label class="bb-field">
+    <span class="field-label">Guests</span>
+    <span class="bb-value"><Users aria-hidden="true" /><span data-guests-text>{guestOptions.find((g) => g.value === defaultGuests)!.label}</span></span>
+    <select name="guests" class="bb-input" data-guests>
+      {guestOptions.map((g) => <option value={g.value} selected={g.value === defaultGuests}>{g.label}</option>)}
+    </select>
+  </label>
+  <p class="bb-sum" aria-live="polite" data-sum>
+    <span class="block text-[0.85rem] text-muted" data-sum-line>{best.nights} nights · {best.room.name}</span>
+    <span class="serif block text-[1.5rem] leading-tight" data-sum-price>from {euro(best.final)}</span>
+    <span class="block text-[0.85rem] font-semibold text-olive" data-sum-note>−10% booked direct</span>
+  </p>
+  <button type="submit" class="btn btn-violet btn-lg bb-btn">Check availability<ArrowRight aria-hidden="true" /></button>
+</form>
+
+<style>
+  .book-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.25rem 1rem;
+    padding: 1.1rem;
+    border-radius: 26px;
+  }
+  .bb-field {
+    position: relative;
+    display: block;
+    padding: 0.55rem 0.4rem;
+    cursor: pointer;
+    border-radius: 14px;
+    transition: background-color 0.2s;
+  }
+  .bb-field:hover {
+    background: rgb(255 255 255 / 0.35);
+  }
+  .bb-field:focus-within {
+    outline: 2px solid var(--color-violet);
+    outline-offset: 0;
+  }
+  .bb-field .field-label {
+    margin-bottom: 0.2rem;
+    font-size: 0.7rem;
+  }
+  .bb-value {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-heading);
+    font-size: 1.3rem;
+    line-height: 1.15;
+  }
+  .bb-value :global(svg) {
+    width: 1.05rem;
+    height: 1.05rem;
+    flex-shrink: 0;
+    stroke-width: 1.7;
+    color: var(--color-muted);
+  }
+  /* The real input sits on top, invisible: native pickers and keyboard still work */
+  .bb-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  .bb-sum {
+    grid-column: 1 / -1;
+    padding: 0.75rem 0.4rem 0.6rem;
+    border-top: 1px solid var(--color-line);
+  }
+  .bb-btn {
+    grid-column: 1 / -1;
+  }
+  @media (width >= 64rem) {
+    .book-bar {
+      grid-template-columns: 1fr 1fr 1.25fr 1.15fr auto;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 0.6rem 0.6rem 1.75rem;
+      border-radius: 999px;
+    }
+    .bb-field {
+      padding: 0.45rem 1rem 0.45rem 0.6rem;
+    }
+    .bb-field + .bb-field::before {
+      content: '';
+      position: absolute;
+      left: -0.3rem;
+      top: 18%;
+      bottom: 18%;
+      width: 1px;
+      background: var(--color-line-strong);
+    }
+    .bb-value {
+      font-size: 1.45rem;
+    }
+    .bb-sum {
+      grid-column: auto;
+      padding: 0 0.5rem 0 1rem;
+      border-top: 0;
+      border-left: 1px solid var(--color-line-strong);
+    }
+    .bb-btn {
+      grid-column: auto;
+    }
+  }
+</style>
+
+<script>
+  import { addDays, cheapestStay, guestOptions, guestsCount, iso, nightsBetween, parseIso, prettyDate } from '../../lib/stay';
+  import { euro } from '../../data/prices';
+
+  document.querySelectorAll<HTMLFormElement>('[data-book-bar]').forEach((form) => {
+    const inEl = form.querySelector<HTMLInputElement>('[data-in]')!;
+    const outEl = form.querySelector<HTMLInputElement>('[data-out]')!;
+    const guestsEl = form.querySelector<HTMLSelectElement>('[data-guests]')!;
+    const today = new Date();
+    inEl.min = iso(addDays(today, 1));
+
+    // Open the native date picker on click anywhere in the field
+    form.querySelectorAll<HTMLInputElement>('input[type=date]').forEach((input) =>
+      input.addEventListener('click', () => {
+        try {
+          input.showPicker?.();
+        } catch {
+          /* not allowed: the input still works with the keyboard */
+        }
+      }),
+    );
+
+    const update = () => {
+      let a = parseIso(inEl.value);
+      let b = parseIso(outEl.value);
+      if (a && (!b || b <= a)) {
+        b = addDays(a, 5);
+        outEl.value = iso(b);
+      }
+      if (a) outEl.min = iso(addDays(a, 1));
+      (inEl.closest('[data-date-field]')!.querySelector('[data-date-text]') as HTMLElement).textContent = a ? prettyDate(a) : 'Choose';
+      (outEl.closest('[data-date-field]')!.querySelector('[data-date-text]') as HTMLElement).textContent = b ? prettyDate(b) : 'Choose';
+      form.querySelector('[data-guests-text]')!.textContent = guestOptions.find((g) => g.value === guestsEl.value)?.label ?? '';
+
+      const line = form.querySelector('[data-sum-line]')!;
+      const price = form.querySelector('[data-sum-price]')!;
+      const note = form.querySelector('[data-sum-note]')!;
+      if (!a || !b) return;
+      const best = cheapestStay(a, b, guestsCount(guestsEl.value));
+      const n = nightsBetween(a, b);
+      if (!best) return;
+      if (best.closed) {
+        line.textContent = `${n} night${n === 1 ? '' : 's'}`;
+        price.textContent = 'Closed Nov–Mar';
+        note.textContent = 'We are open April to October';
+        return;
+      }
+      line.textContent = `${n} night${n === 1 ? '' : 's'} · ${best.room.name}`;
+      price.textContent = `from ${euro(best.final)}`;
+      note.textContent = `−10% direct · save ${euro(best.total - best.final)}`;
+    };
+
+    // If the build-time default dates are already in the past, move them forward
+    const a0 = parseIso(inEl.value);
+    if (a0 && a0 <= today) {
+      let d = addDays(today, 21);
+      d = addDays(d, (6 - d.getDay() + 7) % 7);
+      while ([0, 1, 2, 10, 11].includes(d.getMonth()) || [0, 1, 2, 10, 11].includes(addDays(d, 5).getMonth())) d = addDays(d, 7);
+      inEl.value = iso(d);
+      outEl.value = iso(addDays(d, 5));
+    }
+    form.addEventListener('change', update);
+    update();
+  });
+</script>

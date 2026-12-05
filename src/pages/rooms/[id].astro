@@ -1,0 +1,227 @@
+---
+/** Room page: gallery with a full-screen viewer, facts, description, amenities, prices by season, booking card, other rooms. */
+import { Image, getImage } from 'astro:assets';
+import { ArrowLeft, ArrowRight, BedDouble, Building, ChevronLeft, ChevronRight, Expand, Eye, Info, Maximize, Users, X } from '@lucide/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/ui/Icon.astro';
+import RoomCard from '../../components/ui/RoomCard.astro';
+import SeasonPrices from '../../components/ui/SeasonPrices.astro';
+import { rooms, fromPrice, type Room } from '../../data/rooms';
+import { euro } from '../../data/prices';
+import { site } from '../../config/site';
+import { breadcrumbSchema, hotelRoomSchema } from '../../lib/schema';
+import { url } from '../../lib/url';
+
+export function getStaticPaths() {
+  return rooms.map((room) => ({ params: { id: room.id }, props: { room } }));
+}
+
+interface Props {
+  room: Room;
+}
+const { room } = Astro.props;
+const b = site.business;
+const all = [{ image: room.cover, alt: room.coverAlt }, ...room.gallery];
+const og = await getImage({ src: room.cover, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 70 });
+const others = rooms.filter((r) => r.id !== room.id).slice(0, 3);
+const path = `/rooms/${room.id}`;
+
+let description = `${room.name} at Azure Bay, Crete: ${room.size} m², ${room.guests}${room.guests.startsWith("up to") ? " guests" : ""}, ${room.bed.toLowerCase()}, ${room.view.toLowerCase()}. From ${euro(fromPrice(room))} a night with breakfast.`;
+if (description.length < 145) description += ' Book direct for −10%.';
+
+const facts = [
+  { icon: Maximize, label: 'Size', value: `${room.size} m²` },
+  { icon: Users, label: 'Guests', value: room.guests },
+  { icon: BedDouble, label: 'Beds', value: room.bed },
+  { icon: Eye, label: 'View', value: room.view },
+  { icon: Building, label: 'Floor', value: room.floor },
+];
+---
+
+<BaseLayout
+  title={`${room.name} · from ${euro(fromPrice(room))}`}
+  description={description}
+  image={og.src}
+  schema={[
+    breadcrumbSchema([{ name: 'Rooms', path: '/rooms' }, { name: room.name, path }]),
+    hotelRoomSchema({ name: room.name, description: room.intro, path, image: og.src, size: room.size, guests: room.maxGuests, bed: room.bed, priceFrom: fromPrice(room) }),
+  ]}>
+  <section class="pt-6 pb-10 lg:pt-9 lg:pb-14" aria-labelledby="page-title">
+    <div class="container-site">
+      <nav aria-label="Breadcrumb" class="text-[0.88rem] text-muted">
+        <a href={url('/rooms')} class="inline-flex items-center gap-1.5 transition-colors hover:text-violet"><ArrowLeft size={16} stroke-width={1.8} aria-hidden="true" />All rooms</a>
+      </nav>
+      <div class="mt-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p class="label">Room {room.number} · {room.goodFor}</p>
+          <h1 id="page-title" class="h-display mt-3">{room.name}</h1>
+        </div>
+        <p class="text-muted lg:pb-3">from <span class="serif text-[2.4rem] leading-none text-violet">{euro(fromPrice(room))}</span> / night, breakfast incl.</p>
+      </div>
+
+      <div class="gallery mt-7 grid gap-2.5 sm:grid-cols-[1.6fr_0.5fr_0.5fr] sm:grid-rows-[12rem_12rem] lg:grid-rows-[15.5rem_15.5rem] lg:gap-3" data-gallery>
+        {
+          all.map((p, i) => (
+            <button type="button" class:list={['photo group relative block cursor-zoom-in', i === 0 ? 'h-[18rem] sm:row-span-2 sm:h-auto' : 'hidden sm:block', i === 1 && 'sm:col-span-2']} data-open={i} aria-label={i === 0 ? `${all.length} photos: open the gallery, ${p.alt}` : `Open photo ${i + 1} of ${all.length}: ${p.alt}`}>
+              <Image src={p.image} alt="" widths={i === 0 ? [640, 1000, 1400] : [420, 700]} sizes={i === 0 ? '(min-width: 640px) 62vw, 100vw' : i === 1 ? '(min-width: 640px) 38vw, 100vw' : '(min-width: 640px) 19vw, 100vw'} quality={62} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} class="absolute inset-0" />
+              {i === 0 && (
+                <span class="glass-dark glass-tint absolute right-3 bottom-3 inline-flex items-center gap-2 rounded-full px-4 py-2 text-[0.86rem] font-semibold">
+                  <Expand size={16} stroke-width={1.8} aria-hidden="true" />
+                  {all.length} photos
+                </span>
+              )}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="pb-14 lg:pb-22" aria-label="About the room">
+    <div class="container-site grid items-start gap-10 lg:grid-cols-[1fr_24rem] lg:gap-14">
+      <div>
+        <ul class="grid grid-cols-2 gap-px overflow-hidden rounded-[20px] bg-line sm:grid-cols-5">
+          {
+            facts.map((f) => (
+              <li class="bg-shell p-4 last:col-span-2 sm:last:col-span-1">
+                <f.icon size={19} stroke-width={1.7} class="text-violet" aria-hidden="true" />
+                <span class="mt-2 block text-[0.72rem] font-semibold tracking-[0.12em] text-olive uppercase">{f.label}</span>
+                <span class="mt-0.5 block text-[0.92rem] leading-snug font-medium">{f.value}</span>
+              </li>
+            ))
+          }
+        </ul>
+
+        <h2 class="h-md mt-11">About the room</h2>
+        <div class="mt-5 space-y-4 text-[1.04rem] font-light text-cypress/90">
+          {room.description.map((p) => <p>{p}</p>)}
+        </div>
+
+        <h2 class="h-md mt-12">In the room</h2>
+        <ul class="mt-6 grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-3">
+          {
+            room.amenities.map((a) => (
+              <li class="flex items-center gap-3 text-[0.95rem]">
+                <span class="grid size-11 shrink-0 place-items-center rounded-full bg-lilac-soft text-violet">
+                  <Icon name={a.icon} size={19} />
+                </span>
+                {a.label}
+              </li>
+            ))
+          }
+        </ul>
+
+        <h2 class="h-md mt-12">Price per night</h2>
+        <p class="mt-3 text-muted">Breakfast included. Book direct and every night is 10% cheaper.</p>
+        <SeasonPrices room={room} class="mt-4 -mx-1.5" />
+
+        <div class="mt-8 rounded-[20px] border-[1.5px] border-dashed border-cypress/25 p-5 sm:p-6">
+          <h3 class="flex items-center gap-2 font-body text-[1rem] font-semibold tracking-normal"><Info size={18} stroke-width={1.8} class="text-violet" aria-hidden="true" />Good to know</h3>
+          <ul class="mt-3 space-y-2 text-[0.95rem]">
+            {[...room.notes, `Check-in from ${b.checkIn}, check-out until ${b.checkOut} (free until ${b.lateCheckOut} when you book direct)`].map((n) => <li class="flex gap-2.5"><span class="mt-2.5 size-1.5 shrink-0 rounded-full bg-violet" aria-hidden="true"></span>{n}</li>)}
+          </ul>
+        </div>
+      </div>
+
+      <aside class="book-card lg:sticky lg:top-28" aria-labelledby="book-card-title">
+        <div class="relative overflow-hidden rounded-[26px] p-1.5">
+          <span class="glow top-6 -left-10 h-48 w-56 bg-violet/40" aria-hidden="true"></span>
+          <span class="glow right-0 bottom-6 h-44 w-48 bg-olive/35" aria-hidden="true"></span>
+          <div class="glass relative rounded-[22px] p-6">
+            <h2 id="book-card-title" class="serif text-[1.9rem] leading-none">Stay in {room.name.replace(/ Room$/, '')}</h2>
+            <p class="mt-2 text-[0.92rem] text-muted">Room {room.number} · {room.guests}</p>
+            <dl class="mt-5 space-y-2 border-t border-line pt-4 text-[0.95rem]">
+              <div class="flex justify-between"><dt>Low season</dt><dd class="font-semibold">{euro(room.prices.low)}</dd></div>
+              <div class="flex justify-between"><dt>Mid season</dt><dd class="font-semibold">{euro(room.prices.mid)}</dd></div>
+              <div class="flex justify-between"><dt>High season</dt><dd class="font-semibold">{euro(room.prices.high)}</dd></div>
+            </dl>
+            <p class="mt-4 rounded-[14px] bg-violet/10 px-4 py-3 text-[0.88rem] font-medium text-violet-dark">−10% direct, free late check-out, free transfer for 5+ nights</p>
+            <a href={`${url('/booking')}?room=${room.id}`} class="btn btn-violet btn-lg mt-5 w-full">Request booking<ArrowRight aria-hidden="true" /></a>
+            <a href={`tel:${b.phoneHref}`} class="mt-3 block text-center text-[0.9rem] text-muted transition-colors hover:text-violet">or call {b.phone}</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section-y bg-shell" aria-labelledby="other-title">
+    <div class="container-site">
+      <div class="mb-12 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <h2 id="other-title" class="h-lg">Other <em>rooms.</em></h2>
+        <a href={url('/rooms')} class="link-u self-start">All rooms<ArrowRight aria-hidden="true" /></a>
+      </div>
+      <div class="grid gap-10 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+        {others.map((r) => <RoomCard room={r} class="bg-sand!" />)}
+      </div>
+    </div>
+  </section>
+
+  <dialog class="viewer" aria-label={`${room.name} photos`} data-viewer>
+    <div class="flex h-full flex-col">
+      <div class="flex items-center justify-between gap-4 p-4 text-white">
+        <p class="text-[0.9rem]" data-counter>1 / {all.length}</p>
+        <button type="button" class="grid size-11 place-items-center rounded-full border border-white/30 hover:bg-white/10" data-close><X size={20} stroke-width={1.7} aria-hidden="true" /><span class="sr-only">Close</span></button>
+      </div>
+      <div class="relative flex min-h-0 flex-1 items-center justify-center px-3 pb-6 sm:px-16">
+        {
+          all.map((p, i) => (
+            <figure class="flex h-full w-full flex-col items-center justify-center" data-slide={i} hidden={i !== 0}>
+              <Image src={p.image} alt={p.alt} widths={[800, 1400]} sizes="90vw" quality={70} loading="lazy" class="max-h-[78vh] w-auto max-w-full rounded-[14px] object-contain" />
+              <figcaption class="mt-3 text-center text-[0.9rem] text-white/80">{p.alt}</figcaption>
+            </figure>
+          ))
+        }
+        <button type="button" class="glass-dark absolute top-1/2 left-3 grid size-12 -translate-y-1/2 place-items-center rounded-full" data-prev><ChevronLeft size={22} stroke-width={1.7} aria-hidden="true" /><span class="sr-only">Previous photo</span></button>
+        <button type="button" class="glass-dark absolute top-1/2 right-3 grid size-12 -translate-y-1/2 place-items-center rounded-full" data-next><ChevronRight size={22} stroke-width={1.7} aria-hidden="true" /><span class="sr-only">Next photo</span></button>
+      </div>
+    </div>
+  </dialog>
+</BaseLayout>
+
+<style>
+  .viewer {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgb(15 33 26 / 0.94);
+  }
+  .viewer::backdrop {
+    background: rgb(15 33 26 / 0.6);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+</style>
+
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('[data-viewer]');
+  if (viewer) {
+    const slides = [...viewer.querySelectorAll<HTMLElement>('[data-slide]')];
+    const counter = viewer.querySelector('[data-counter]')!;
+    let current = 0;
+    const show = (i: number) => {
+      current = (i + slides.length) % slides.length;
+      slides.forEach((s, n) => (s.hidden = n !== current));
+      counter.textContent = `${current + 1} / ${slides.length}`;
+    };
+    document.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        show(Number(btn.dataset.open));
+        viewer.showModal();
+      }),
+    );
+    viewer.querySelector('[data-close]')!.addEventListener('click', () => viewer.close());
+    viewer.querySelector('[data-prev]')!.addEventListener('click', () => show(current - 1));
+    viewer.querySelector('[data-next]')!.addEventListener('click', () => show(current + 1));
+    viewer.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(current - 1);
+      if (e.key === 'ArrowRight') show(current + 1);
+    });
+    viewer.addEventListener('click', (e) => {
+      if (e.target === viewer) viewer.close();
+    });
+  }
+</script>

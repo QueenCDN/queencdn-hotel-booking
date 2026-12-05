@@ -1,0 +1,25 @@
+---
+/** "Pick your key": three rooms, the first one big. */
+import { ArrowRight } from '@lucide/astro';
+import RoomCard from '../ui/RoomCard.astro';
+import { roomsPreview } from '../../data/content';
+import { roomById, rooms } from '../../data/rooms';
+import { url } from '../../lib/url';
+
+const list = roomsPreview.ids.map((id) => roomById(id)!);
+---
+
+<section class="section-y pt-0!" aria-labelledby="rooms-title">
+  <div class="container-site">
+    <div class="reveal mb-12 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between lg:mb-14">
+      <div>
+        <p class="label">{roomsPreview.label}</p>
+        <h2 id="rooms-title" class="h-lg mt-4" set:html={roomsPreview.title} />
+      </div>
+      <a href={url('/rooms')} class="link-u self-start sm:self-auto">All {rooms.length} room types<ArrowRight aria-hidden="true" /></a>
+    </div>
+    <div class="grid gap-10 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+      {list.map((room, i) => <RoomCard room={room} big={i === 0} class={i === 0 ? 'sm:col-span-2' : ''} />)}
+    </div>
+  </div>
+</section>

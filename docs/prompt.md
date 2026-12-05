@@ -10,17 +10,16 @@
 - **Icons:** Lucide
 - **Fonts:** self-hosted via Fontsource (see `docs/design.md`)
 - **Content:** rooms, amenities and texts live in data files (`src/content/` or `src/data/`), each room has its own page
-- **Forms:** Netlify Forms
+- **Forms:** demo only: browser validation and a success state, nothing is sent (`src/lib/demo-form.ts`)
 - **Animations:** CSS and minimal JS, no heavy libraries
-- **Language of the site:** English. Keep the structure ready for RU / TR / DE (Astro i18n), translations are optional
+- **Language of the site:** English only
 - No backend in this version: booking works as a request form
 
 ## 2. Hosting
 
-- **Netlify**, auto-deploy from GitHub (`main` branch)
-- Build command: `npm run build`, publish directory: `dist`
-- Forms handled by Netlify Forms (`data-netlify="true"`)
-- Deploy previews for pull requests
+- **GitHub Pages**, project site at https://queencdn.github.io/queencdn-hotel-booking/
+- Deployed by GitHub Actions on every push to `main` (`.github/workflows/deploy.yml`)
+- `base: '/queencdn-hotel-booking'` in `astro.config.mjs`, every internal link goes through `url()`
 
 ## 3. Concept & Vision
 
@@ -74,7 +73,7 @@
 - Footer with contacts and social links
 - Booking widget, room card, gallery, amenity item, review card
 - Season price table
-- Booking form (Netlify Forms)
+- Booking form (demo form)
 
 ## 6. Content & Assets
 
@@ -89,7 +88,7 @@
 - [ ] Responsive: 360px, 768px, 1280px, 1920px
 - [ ] Lighthouse 90+ (Performance, Accessibility, Best Practices, SEO)
 - [ ] Meta title, description, Open Graph image and favicon on every page
-- [ ] Forms submit to Netlify Forms and show a success state
+- [ ] Forms validate and show a success state (demo, nothing is sent)
 - [ ] No placeholder text left
 - [ ] Live link added to `README.md`
 

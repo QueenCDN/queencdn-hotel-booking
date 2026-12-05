@@ -1,0 +1,24 @@
+---
+/** Home: hero with the booking bar, story + amenities, rooms, book direct, seasons, location, guestbook, call to action. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/home/Hero.astro';
+import Story from '../components/home/Story.astro';
+import RoomsPreview from '../components/home/RoomsPreview.astro';
+import DirectBand from '../components/home/DirectBand.astro';
+import Seasons from '../components/home/Seasons.astro';
+import LocationTeaser from '../components/home/LocationTeaser.astro';
+import Guestbook from '../components/ui/Guestbook.astro';
+import CtaBand from '../components/ui/CtaBand.astro';
+import { pages } from '../data/content';
+---
+
+<BaseLayout description={pages.home.description}>
+  <Hero />
+  <Story />
+  <RoomsPreview />
+  <DirectBand />
+  <Seasons />
+  <LocationTeaser />
+  <Guestbook class="pt-0!" />
+  <CtaBand />
+</BaseLayout>

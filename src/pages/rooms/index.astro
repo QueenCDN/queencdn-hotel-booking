@@ -1,0 +1,133 @@
+---
+/** Rooms: every room type as a wide row with facts and prices by season, then all amenities and the seasons strip. */
+import { Image } from 'astro:assets';
+import { ArrowRight, BedDouble, Check, Eye, Maximize, Users } from '@lucide/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageOpener from '../../components/ui/PageOpener.astro';
+import SeasonPrices from '../../components/ui/SeasonPrices.astro';
+import SeasonsStrip from '../../components/ui/SeasonsStrip.astro';
+import CtaBand from '../../components/ui/CtaBand.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { rooms, fromPrice } from '../../data/rooms';
+import { amenities, pages, roomsPage } from '../../data/content';
+import { euro } from '../../data/prices';
+import { breadcrumbSchema, itemListSchema } from '../../lib/schema';
+import { url } from '../../lib/url';
+---
+
+<BaseLayout
+  title={pages.rooms.title}
+  description={pages.rooms.description}
+  schema={[breadcrumbSchema([{ name: 'Rooms', path: '/rooms' }]), itemListSchema(rooms.map((r) => ({ name: r.name, path: `/rooms/${r.id}` })))]}>
+  <PageOpener label={roomsPage.label} title={roomsPage.title} intro={roomsPage.intro} image={roomsPage.image} imageAlt="A guest reading a magazine in a white hotel bed">
+    <ul class="mt-6 flex flex-wrap gap-2">
+      {rooms.map((r) => <li><a href={`#${r.id}`} class="chip">{r.name}</a></li>)}
+    </ul>
+    <Fragment slot="note">
+      <p class="label text-white/85!">In every room</p>
+      <ul class="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[0.86rem]">
+        {roomsPage.included.map((i) => <li class="flex items-center gap-1.5"><Check size={14} stroke-width={2} class="shrink-0 text-lilac" aria-hidden="true" />{i}</li>)}
+      </ul>
+    </Fragment>
+  </PageOpener>
+
+  <section class="pb-14 lg:pb-22" aria-label="Room types">
+    <div class="container-site space-y-6 lg:space-y-8">
+      {
+        rooms.map((room, i) => (
+          <article id={room.id} class="room-row reveal grid scroll-mt-28 overflow-hidden rounded-[24px] bg-shell lg:grid-cols-[1.1fr_1fr]" aria-labelledby={`${room.id}-title`}>
+            <a href={url(`/rooms/${room.id}`)} class:list={['photo relative block min-h-[16rem] rounded-none! sm:min-h-[22rem]', i % 2 === 1 && 'lg:order-2']} tabindex="-1" aria-hidden="true">
+              <Image src={room.cover} alt="" widths={[560, 900, 1300]} sizes="(min-width: 1024px) 52vw, 100vw" quality={60} class="absolute inset-0" />
+              <span class="key absolute top-4 left-4 grid h-14 min-w-12 place-items-center rounded-[12px_12px_20px_20px] px-3 pt-2.5">{room.number}</span>
+              <span class="glass-dark glass-tint absolute bottom-4 left-4 rounded-full px-3.5 py-1.5 text-[0.82rem] font-semibold">Good for: {room.goodFor}</span>
+            </a>
+            <div class="flex flex-col p-6 sm:p-8 lg:p-10">
+              <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h2 id={`${room.id}-title`} class="text-[2.25rem] leading-none lg:text-[2.75rem]">
+                  <a href={url(`/rooms/${room.id}`)} class="transition-colors hover:text-violet">{room.name}</a>
+                </h2>
+                <p class="text-[0.95rem] text-muted">from <span class="serif text-[1.6rem] text-violet">{euro(fromPrice(room))}</span> / night</p>
+              </div>
+              <p class="mt-3 text-[1rem] text-cypress/85">{room.intro}</p>
+              <ul class="mt-5 grid grid-cols-2 gap-x-4 gap-y-2.5 text-[0.9rem]">
+                <li class="flex items-center gap-2"><Maximize size={17} stroke-width={1.7} class="text-violet" aria-hidden="true" />{room.size} m²</li>
+                <li class="flex items-center gap-2"><Users size={17} stroke-width={1.7} class="text-violet" aria-hidden="true" />{room.guests}</li>
+                <li class="flex items-center gap-2"><BedDouble size={17} stroke-width={1.7} class="text-violet" aria-hidden="true" />{room.bed}</li>
+                <li class="flex items-center gap-2"><Eye size={17} stroke-width={1.7} class="text-violet" aria-hidden="true" />{room.view}</li>
+              </ul>
+              <SeasonPrices room={room} compact class="mt-5 -mx-1.5" />
+              <div class="mt-auto flex flex-wrap gap-3 pt-6">
+                <a href={url(`/rooms/${room.id}`)} class="btn btn-dark">See the room<ArrowRight aria-hidden="true" /><span class="sr-only">: {room.name}</span></a>
+                <a href={`${url('/booking')}?room=${room.id}`} class="btn btn-line">Request booking<span class="sr-only">: {room.name}</span></a>
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section id="amenities" class="section-y scroll-mt-24 bg-shell" aria-labelledby="amenities-title">
+    <div class="container-site">
+      <div class="reveal mb-9 flex flex-col gap-5 lg:mb-11 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p class="label">Amenities</p>
+          <h2 id="amenities-title" class="h-lg mt-4">Small house, <em>all you need.</em></h2>
+        </div>
+        <p class="max-w-[25rem] text-muted">Everything below is included in the price, except the airport transfer for stays shorter than five nights.</p>
+      </div>
+      <ul class="grid gap-x-6 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          amenities.map((a) => (
+            <li class="reveal flex gap-4 border-t border-line pt-5">
+              <span class="grid size-12 shrink-0 place-items-center rounded-full bg-lilac-soft text-violet">
+                <Icon name={a.icon} size={21} />
+              </span>
+              <div>
+                <h3 class="font-body text-[1rem] font-semibold tracking-normal">{a.title}</h3>
+                <p class="mt-1 text-[0.88rem] text-muted">{a.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section-y" aria-labelledby="months-title">
+    <div class="container-site">
+      <div class="reveal mb-9 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p class="label">Seasons</p>
+          <h2 id="months-title" class="h-lg mt-4">Prices by <em>month.</em></h2>
+        </div>
+        <p class="max-w-[25rem] text-muted">Garden Double per night with breakfast. Other rooms follow the same seasons, see the table in each room.</p>
+      </div>
+      <SeasonsStrip class="reveal" />
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .key {
+    background: linear-gradient(160deg, #e2bd6b, #b38b3a);
+    color: #3b2a08;
+    font: 400 1.25rem/1 var(--font-heading);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.5),
+      0 8px 16px -8px rgb(0 0 0 / 0.5);
+  }
+  .key::before {
+    content: '';
+    position: absolute;
+    top: 0.4rem;
+    left: 50%;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--color-shell);
+    transform: translateX(-50%);
+  }
+</style>
